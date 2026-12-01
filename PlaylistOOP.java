@@ -1,6 +1,6 @@
 /*
  * Tugas Kelompok Pemrograman Berorientasi Objek (OOP)
- * Nama Kelompok : [Nama Kelompok]
+ * Nama Kelompok : Group 2 - Computer Science
  * Anggota:
  * 1. DYLAN KEANE BIYANTORO - 2902871290
  * 2. WIJDAN ADITYA JATMIKO - 2902860135
@@ -108,8 +108,11 @@ class Admin extends User {
     }
 
     // Method untuk menambahkan lagu baru ke array playlist.
-    // Lagu baru disimpan di posisi kosong pertama (durasi 0 dianggap slot kosong).
     public void tambahLagu(Lagu[] playlist, Lagu laguBaru) {
+        if (laguBaru == null) {
+            System.out.println("Data lagu tidak valid (null).");
+            return;
+        }
         // Looping mencari slot array yang masih kosong (null)
         for (int i = 0; i < playlist.length; i++) {
             if (playlist[i] == null) {
@@ -159,6 +162,11 @@ class Member extends User {
 
     // Method untuk mencari lagu berdasarkan judul yang dimasukkan
     public void cariLagu(Lagu[] playlist, String judulDicari) {
+        if (judulDicari == null || judulDicari.trim().isEmpty()) {
+            System.out.println("Judul pencarian tidak boleh kosong.");
+            return;
+        }
+        
         boolean ketemu = false; // penanda apakah lagu ditemukan
         for (int i = 0; i < playlist.length; i++) {
             // equalsIgnoreCase agar pencarian tidak sensitif huruf besar/kecil
@@ -179,22 +187,141 @@ class Member extends User {
 // Bagian Anggota 4: Class Utama & Alur Menu Program
 public class PlaylistOOP {
     // Fungsi utama untuk menjalankan alur interaksi Admin dan Member
+    private static int bacaInt(Scanner input, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (input.hasNextInt()) {
+                int nilai = input.nextInt();
+                input.nextLine(); // bersihkan sisa newline
+                return nilai;
+            } else {
+                System.out.println("Input harus berupa angka bulat. Silakan coba lagi.");
+                input.nextLine(); // buang token tidak valid
+            }
+        }
+    }
+    
+    private static double bacaDouble(Scanner input, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (input.hasNextDouble()) {
+                double nilai = input.nextDouble();
+                input.nextLine(); // bersihkan sisa newline
+                return nilai;
+            } else {
+                System.out.println("Input harus berupa angka (gunakan titik untuk desimal, contoh: 3.45).");
+                input.nextLine(); // buang token tidak valid
+            }
+        }
+    }
+
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         Lagu[] daftarLagu = new Lagu[100]; // Kapasitas maksimal 100 lagu
         int jumlahLagu = 0;
 
-        // Contoh inisialisasi objek Admin dan Member (Polymorphism)
-        User admin = new Admin("Admin (Admin)");
-        User member = new Member("Member (Member)");
+        // Polymorphism: referensi bertipe User menunjuk ke objek subclass Admin dan Member
+        User admin = new Admin("Admin Utama");
+        User member = new Member("Member Reguler");
 
-        // Tambahkan data awal (dummy data) agar playlist tidak kosong saat pertama dites
+        // Data awal (dummy data) agar playlist tidak kosong saat pertama dites
         daftarLagu[jumlahLagu++] = new Lagu("Laskar Pelangi", "Nidji", 4.15);
         daftarLagu[jumlahLagu++] = new Lagu("Hati-Hati di Jalan", "Tulus", 4.02);
 
-        // Buat loop menu (while / do-while) untuk memilih peran:
-        // 1. Masuk sebagai Admin -> panggil admin.tampilkanAkses(), tampilkan menu Admin
-        // 2. Masuk sebagai Member -> panggil member.tampilkanAkses(), tampilkan menu Member
-        // 3. Keluar
+        boolean berjalan = true;
+        while (berjalan) {
+            System.out.println("\n=== MENU UTAMA PLAYLIST OOP ===");
+            System.out.println("1. Masuk sebagai Admin");
+            System.out.println("2. Masuk sebagai Member");
+            System.out.println("3. Keluar");
+
+            int pilihanPeran = bacaInt(input, "Pilih peran (1-3): ");
+
+            switch (pilihanPeran) {
+                case 1:
+                    admin.tampilkanAkses();
+                    boolean diMenuAdmin = true;
+                    while (diMenuAdmin) {
+                        System.out.println("\n--- Menu Admin ---");
+                        System.out.println("1. Tambah Lagu");
+                        System.out.println("2. Lihat Daftar Lagu");
+                        System.out.println("3. Kembali ke Menu Utama");
+
+                        int menuAdmin = bacaInt(input, "Pilih menu (1-3): ");
+                        switch (menuAdmin) {
+                            case 1:
+                                System.out.print("Masukkan judul lagu : ");
+                                String judul = input.nextLine().trim();
+
+                                System.out.print("Masukkan nama artis : ");
+                                String artis = input.nextLine().trim();
+
+                                double durasi = bacaDouble(input, "Masukkan durasi (menit): ");
+                                while (durasi <= 0) {
+                                    System.out.println("Durasi harus lebih dari 0 menit.");
+                                    durasi = bacaDouble(input, "Masukkan durasi (menit): ");
+                                }
+
+                                if (judul.isEmpty() || artis.isEmpty()) {
+                                    System.out.println("Judul dan artis tidak boleh kosong.");
+                                } else {
+                                    Lagu laguBaru = new Lagu(judul, artis, durasi);
+                                    ((Admin) admin).tambahLagu(daftarLagu, laguBaru);
+                                }
+                                break;
+                            case 2:
+                                ((Member) member).lihatDaftarLagu(daftarLagu);
+                                break;
+                            case 3:
+                                diMenuAdmin = false;
+                                break;
+                            default:
+                                System.out.println("Pilihan tidak valid.");
+                                break;
+                        }
+                    }
+                    break;
+
+                case 2:
+                    member.tampilkanAkses();
+                    boolean diMenuMember = true;
+                    while (diMenuMember) {
+                        System.out.println("\n--- Menu Member ---");
+                        System.out.println("1. Lihat Daftar Lagu");
+                        System.out.println("2. Cari Lagu Berdasarkan Judul");
+                        System.out.println("3. Kembali ke Menu Utama");
+
+                        int menuMember = bacaInt(input, "Pilih menu (1-3): ");
+                        switch (menuMember) {
+                            case 1:
+                                ((Member) member).lihatDaftarLagu(daftarLagu);
+                                break;
+                            case 2:
+                                System.out.print("Masukkan judul lagu yang dicari: ");
+                                String judulCari = input.nextLine().trim();
+                                ((Member) member).cariLagu(daftarLagu, judulCari);
+                                break;
+                            case 3:
+                                diMenuMember = false;
+                                break;
+                            default:
+                                System.out.println("Pilihan tidak valid.");
+                                break;
+                        }
+                    }
+                    break;
+
+                case 3:
+                    berjalan = false;
+                    System.out.println("Terima kasih telah menggunakan aplikasi Playlist OOP.");
+                    break;
+
+                default:
+                    System.out.println("Pilihan tidak valid. Silakan pilih 1, 2, atau 3.");
+                    break;
+            }
+        }
+
+        input.close();
     }
 }
