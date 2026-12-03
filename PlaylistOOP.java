@@ -358,7 +358,7 @@ public class PlaylistOOP {
                 }
             }
         } catch (java.util.NoSuchElementException e) {
-            // Input ditutup (mis. Ctrl+D): keluar dengan rapi
+            // Input ditutup (mis. Ctrl+D): keluar dengan rapih
             System.out.println("\nInput berakhir. Program dihentikan.");
         }
 
