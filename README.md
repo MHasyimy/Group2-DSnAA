@@ -2,6 +2,8 @@ Team Assignment 1 | Data Structures & Algorithm Analysis
 
 Created by:
 
+Group 2
+
 MUHAMMAD HASYIMY - 2902860646
 
 ALIKA GAZELLA PUTRI ISTIMAZ - 2902857840
